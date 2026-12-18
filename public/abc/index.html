@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ABC Learning Adventure, free education from Leo Interactive">
+  <meta name="theme-color" content="#24643d">
+  <title>ABC Learning Adventure | Leo Interactive</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/leo-logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <link rel="stylesheet" href="./css/accessibility.css">
+  <script src="./js/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" id="skip-link">Skip to content</a>
+  <header class="app-header">
+    <div class="logo-container">
+      <img src="./assets/icons/leo-logo.svg" alt="" class="logo" width="48" height="48">
+      <div><p class="brand">Leo Interactive</p><h1 class="app-title">ABC Learning Adventure</h1></div>
+    </div>
+  </header>
+  <main class="app-main" id="main-content" tabindex="-1">
+    <p id="storage-notice" role="status" hidden></p>
+    <div id="app-container" class="app-container" aria-busy="true"><p>Loading alphabet…</p></div>
+    <noscript><p>This activity requires JavaScript. Please enable it and reload.</p></noscript>
+  </main>
+  <footer class="app-footer">
+    <p>Leo Interactive — Free Education for All</p>
+    <p>Language-review preview — pronunciation feedback welcome.</p>
+    <p id="offline-notice" role="status">Preparing offline access…</p>
+  </footer>
+</body>
+</html>

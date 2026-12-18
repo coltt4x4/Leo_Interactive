@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "ABC Learning Adventure",
+  "short_name": "ABC Adventure",
+  "description": "Free alphabet learning from Leo Interactive",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5ef",
+  "theme_color": "#24643d",
+  "icons": [
+    {"src":"assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}

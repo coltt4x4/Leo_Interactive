@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "name": "French",
+  "nativeName": "Français",
+  "code": "fr",
+  "locale": "fr-FR",
+  "direction": "ltr",
+  "hasLetterCase": true,
+  "alphabet": [
+    {
+      "id": "a",
+      "uppercase": "A",
+      "lowercase": "a",
+      "letterName": "A",
+      "spokenName": "Lettre a",
+      "exampleWord": "avion",
+      "illustrationId": "airplane"
+    },
+    {
+      "id": "b",
+      "uppercase": "B",
+      "lowercase": "b",
+      "letterName": "B",
+      "spokenName": "Lettre bé",
+      "exampleWord": "ballon",
+      "illustrationId": "ball"
+    },
+    {
+      "id": "c",
+      "uppercase": "C",
+      "lowercase": "c",
+      "letterName": "C",
+      "spokenName": "Lettre cé",
+      "exampleWord": "chat",
+      "illustrationId": "cat"
+    },
+    {
+      "id": "d",
+      "uppercase": "D",
+      "lowercase": "d",
+      "letterName": "D",
+      "spokenName": "Lettre dé",
+      "exampleWord": "dauphin",
+      "illustrationId": "dolphin"
+    },
+    {
+      "id": "e",
+      "uppercase": "E",
+      "lowercase": "e",
+      "letterName": "E",
+      "spokenName": "Lettre e",
+      "exampleWord": "éléphant",
+      "illustrationId": "elephant"
+    },
+    {
+      "id": "f",
+      "uppercase": "F",
+      "lowercase": "f",
+      "letterName": "F",
+      "spokenName": "Lettre effe",
+      "exampleWord": "fleur",
+      "illustrationId": "flower"
+    },
+    {
+      "id": "g",
+      "uppercase": "G",
+      "lowercase": "g",
+      "letterName": "G",
+      "spokenName": "Lettre gé",
+      "exampleWord": "girafe",
+      "illustrationId": "giraffe"
+    },
+    {
+      "id": "h",
+      "uppercase": "H",
+      "lowercase": "h",
+      "letterName": "H",
+      "spokenName": "Lettre hache",
+      "exampleWord": "hérisson",
+      "illustrationId": "hedgehog"
+    },
+    {
+      "id": "i",
+      "uppercase": "I",
+      "lowercase": "i",
+      "letterName": "I",
+      "spokenName": "Lettre i",
+      "exampleWord": "iguane",
+      "illustrationId": "iguana"
+    },
+    {
+      "id": "j",
+      "uppercase": "J",
+      "lowercase": "j",
+      "letterName": "J",
+      "spokenName": "Lettre ji",
+      "exampleWord": "jus",
+      "illustrationId": "juice"
+    },
+    {
+      "id": "k",
+      "uppercase": "K",
+      "lowercase": "k",
+      "letterName": "K",
+      "spokenName": "Lettre ka",
+      "exampleWord": "kiwi",
+      "illustrationId": "kiwi"
+    },
+    {
+      "id": "l",
+      "uppercase": "L",
+      "lowercase": "l",
+      "letterName": "L",
+      "spokenName": "Lettre elle",
+      "exampleWord": "lion",
+      "illustrationId": "lion"
+    },
+    {
+      "id": "m",
+      "uppercase": "M",
+      "lowercase": "m",
+      "letterName": "M",
+      "spokenName": "Lettre emme",
+      "exampleWord": "maison",
+      "illustrationId": "house"
+    },
+    {
+      "id": "n",
+      "uppercase": "N",
+      "lowercase": "n",
+      "letterName": "N",
+      "spokenName": "Lettre enne",
+      "exampleWord": "nid",
+      "illustrationId": "nest"
+    },
+    {
+      "id": "o",
+      "uppercase": "O",
+      "lowercase": "o",
+      "letterName": "O",
+      "spokenName": "Lettre o",
+      "exampleWord": "orange",
+      "illustrationId": "orange"
+    },
+    {
+      "id": "p",
+      "uppercase": "P",
+      "lowercase": "p",
+      "letterName": "P",
+      "spokenName": "Lettre pé",
+      "exampleWord": "poire",
+      "illustrationId": "pear"
+    },
+    {
+      "id": "q",
+      "uppercase": "Q",
+      "lowercase": "q",
+      "letterName": "Q",
+      "spokenName": "Lettre Q",
+      "exampleWord": "quille",
+      "illustrationId": "bowling-pin"
+    },
+    {
+      "id": "r",
+      "uppercase": "R",
+      "lowercase": "r",
+      "letterName": "R",
+      "spokenName": "Lettre erre",
+      "exampleWord": "reine",
+      "illustrationId": "queen"
+    },
+    {
+      "id": "s",
+      "uppercase": "S",
+      "lowercase": "s",
+      "letterName": "S",
+      "spokenName": "Lettre esse",
+      "exampleWord": "serpent",
+      "illustrationId": "snake"
+    },
+    {
+      "id": "t",
+      "uppercase": "T",
+      "lowercase": "t",
+      "letterName": "T",
+      "spokenName": "Lettre té",
+      "exampleWord": "tigre",
+      "illustrationId": "tiger"
+    },
+    {
+      "id": "u",
+      "uppercase": "U",
+      "lowercase": "u",
+      "letterName": "U",
+      "spokenName": "Lettre u",
+      "exampleWord": "usine",
+      "illustrationId": "factory"
+    },
+    {
+      "id": "v",
+      "uppercase": "V",
+      "lowercase": "v",
+      "letterName": "V",
+      "spokenName": "Lettre vé",
+      "exampleWord": "violon",
+      "illustrationId": "violin"
+    },
+    {
+      "id": "w",
+      "uppercase": "W",
+      "lowercase": "w",
+      "letterName": "W",
+      "spokenName": "Lettre double vé",
+      "exampleWord": "wombat",
+      "illustrationId": "wombat"
+    },
+    {
+      "id": "x",
+      "uppercase": "X",
+      "lowercase": "x",
+      "letterName": "X",
+      "spokenName": "Lettre ix",
+      "exampleWord": "xylophone",
+      "illustrationId": "xylophone"
+    },
+    {
+      "id": "y",
+      "uppercase": "Y",
+      "lowercase": "y",
+      "letterName": "Y",
+      "spokenName": "Lettre i grec",
+      "exampleWord": "yak",
+      "illustrationId": "yak"
+    },
+    {
+      "id": "z",
+      "uppercase": "Z",
+      "lowercase": "z",
+      "letterName": "Z",
+      "spokenName": "Lettre zède",
+      "exampleWord": "zèbre",
+      "illustrationId": "zebra"
+    }
+  ],
+  "ui": {}
+}
