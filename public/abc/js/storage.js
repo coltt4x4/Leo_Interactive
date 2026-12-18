@@ -1,7 +1,7 @@
 // Device-local, versioned storage. No network or other games' keys.
 export const SAVE_KEY = 'leo-interactive.abc.save';
 const VERSION = 1;
-const APP_VERSION = '0.1.8';
+const APP_VERSION = '0.1.9';
 const defaults = {
   language: 'en', difficulty: 1, speechEnabled: true, soundEffectsEnabled: true,
   musicEnabled: false, speechRate: 0.8, voice: 'auto', highContrast: false, reducedMotion: false

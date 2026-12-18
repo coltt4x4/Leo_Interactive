@@ -15,7 +15,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, sans-serif; color: var(--text-color); background: var(--background-color); line-height: 1.5; min-height: 100vh; display:flex; flex-direction:column; }
 .app-header, .app-footer { background: var(--secondary-color); color: var(--light-text); padding: 1rem; }
-.logo-container { display:flex; align-items:center; gap: .85rem; max-width: 960px; margin: auto; }
+.header-inner { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem 1.25rem; max-width:960px; margin:auto; }
+.logo-container { display:flex; align-items:center; gap:.85rem; flex:1 1 250px; min-width:0; }
+.all-games-link { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.5rem .9rem; border:1px solid currentColor; border-radius:8px; color:var(--light-text); font-weight:650; text-decoration:none; white-space:nowrap; }
+.all-games-link:hover { background:#ffffff20; text-decoration:underline; }
 .logo { flex-shrink: 0; }
 .brand { font-size: .9rem; margin:0; }
 .app-title { font-size: clamp(1.3rem, 3vw, 1.9rem); margin:0; line-height:1.2; }
