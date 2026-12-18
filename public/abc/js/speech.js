@@ -96,10 +96,14 @@ export class Pronunciation {
       return false;
     }
     if (!['letter', 'word'].includes(kind)) return false;
-    const text = kind === 'letter' ? (letter.spokenName || letter.letterName) : letter.exampleWord;
+    const code = languageCode(locale);
+    // Native English speech must receive a single uppercase letter, not a
+    // phonetic spelling that some engines interpret as an acronym (e.g. eff).
+    const text = kind === 'letter'
+      ? (code === 'en' ? letter.uppercase : (letter.spokenName || letter.letterName))
+      : letter.exampleWord;
     if (!text) return false;
     const rate = Math.max(.5, Math.min(1.2, Number(preferences.speechRate) || .8));
-    const code = languageCode(locale);
     let bank;
     if (code === 'en') {
       const voiceId = resolveVoiceId(preferences.voice, this.recordings);
