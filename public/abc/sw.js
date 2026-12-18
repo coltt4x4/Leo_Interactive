@@ -1,9 +1,9 @@
 // Scope and cache namespace are tied to this game directory, never other apps.
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'leo-interactive-abc-' + SCOPE.pathname + '-';
-const CACHE = PREFIX + 'v0.1.9-6b9a4da9c2e2';
+const CACHE = PREFIX + 'v0.1.9-navigation-fix-1';
 const FILES = [
-  './index.html', './css/main.css', './css/responsive.css', './css/accessibility.css',
+  './', './css/main.css', './css/responsive.css', './css/accessibility.css',
   './js/app.js', './js/router.js', './js/language.js', './js/storage.js', './js/matching.js',
   './js/speech.js', './js/en-pronunciation.js', './js/piper-recordings.js', './js/multilingual-recordings.js',
   './languages/en.json', './languages/es.json', './languages/fr.json', './languages/de.json', './manifest.webmanifest', './assets/icons/leo-logo.svg',
@@ -56,9 +56,10 @@ const FILES = [
   './assets/illustrations/pear.webp',
   './assets/illustrations/yo-yo.webp'
 ].map(path => new URL(path, SCOPE).href);
-const INDEX = new URL('./index.html', SCOPE).href;
+const INDEX = SCOPE.href;
+const LEGACY_INDEX = new URL('./index.html', SCOPE).pathname;
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(url => new Request(url, {cache:'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
@@ -71,11 +72,24 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
-  const isEntry = request.mode === 'navigate' && (url.pathname === SCOPE.pathname || url.pathname === new URL(INDEX).pathname);
+  const isEntry = request.mode === 'navigate' && (url.pathname === SCOPE.pathname || url.pathname === LEGACY_INDEX);
   if (!isEntry && !FILES.includes(url.href)) return;
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const cached = await cache.match(isEntry ? INDEX : request);
-    return cached || fetch(request);
+    if (isEntry) {
+      try {
+        const response = await fetch(request);
+        if (response.ok) return response;
+      } catch { /* Offline: use the canonical cached entry. */ }
+      try {
+        const cached = await caches.match(INDEX, {cacheName: CACHE});
+        if (cached && !cached.redirected) return cached;
+      } catch { /* Cache unavailable. */ }
+      return new Response('ABC Learning Adventure is unavailable offline. Reconnect and reload.', {status:503, headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    }
+    try {
+      const cached = await caches.match(request, {cacheName: CACHE});
+      if (cached && !cached.redirected) return cached;
+    } catch { /* Fall back to the network. */ }
+    return fetch(request);
   })());
 });
