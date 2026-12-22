@@ -1,7 +1,8 @@
 // One anonymous count per homepage document load; no cookies or browser storage.
 (async () => {
   const output = document.getElementById('homepage-views');
-  if (!output || !['/', '/index.html'].includes(location.pathname)) return;
+  if (!output || !['/', '/index.html'].includes(location.pathname) ||
+      location.origin !== 'https://leo-interactive.coltt4x4.workers.dev') return;
   // Do not count offline loads or speculative prerenders until actually visible.
   if (document.prerendering) {
     await new Promise(resolve => document.addEventListener('prerenderingchange', resolve, { once: true }));

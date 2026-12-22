@@ -8,7 +8,7 @@ The ABC game and externally hosted Circus Rooster remain untouched. This counter
 
 ## Before merging/deploying
 
-Do not merge this branch until the owner has approved the Cloudflare setup. Keep the account on Workers Free, and do not enable billable services or upgrade. Create a D1 database called `leo-interactive-counter` in the correct account. Capture the actual database ID from Cloudflare; no placeholder ID should be deployed. Add this to wrangler.jsonc alongside the existing fields:
+The owner has approved the Cloudflare setup and confirmed the singleton row was initialized to zero in the dashboard. Do not reset it. Preview configuration omits the production database binding; the server and browser additionally allow counting only on https://leo-interactive.coltt4x4.workers.dev. Keep the account on Workers Free, and do not enable billable services or upgrade. Create a D1 database called `leo-interactive-counter` in the correct account. Capture the actual database ID from Cloudflare; no placeholder ID should be deployed. Add this to wrangler.jsonc alongside the existing fields:
 
 ```json
 "d1_databases": [
@@ -45,7 +45,7 @@ Sources:
 
 Run the isolated local checks from the repository root with Node 24+: `node tests/visitor-counter.mjs`. These use an in-memory SQLite database and mocked browser/Worker bindings, never production data.
 
-- On a preview with isolated D1 storage: load home, reload, and confirm each successful load increments exactly once. Do not seed or copy test counts into production.
+- On previews, the production counter is deliberately disabled and no D1 binding is supplied. Verify that the preview footer reports Unavailable and that no production row is changed. Test counting locally against isolated in-memory SQLite, then verify real page views on the production hostname.
 - Check missing binding, network failure, blocked requests and invalid responses display Unavailable without breaking the page.
 - Confirm no cookies, identifiers, or individual records are created by the counter; inspect the singleton row only.
 - Confirm GET and cross-origin POST do not mutate the total.

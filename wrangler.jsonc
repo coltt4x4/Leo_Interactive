@@ -20,5 +20,11 @@
       "database_id": "515c3a4f-c363-45f5-8ada-0b24dd4b7d69",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "previews": {
+    "vars": {
+      "COUNTER_MODE": "disabled"
+    },
+    "d1_databases": []
+  }
 }
