@@ -34,6 +34,28 @@
     <p>Leo Interactive — Free Education for All</p>
     <p>Language-review preview — pronunciation feedback welcome.</p>
     <p id="offline-notice" role="status">Preparing offline access…</p>
+    <p>Privacy-friendly Cloudflare Web Analytics is used on the live site.</p>
   </footer>
+<!-- Cloudflare Web Analytics: production hostname only -->
+<script>
+(() => {
+  const install = () => {
+    if (location.origin !== 'https://leo-interactive.coltt4x4.workers.dev') return;
+    if (document.querySelector('script[src^="https://static.cloudflareinsights.com/beacon.min.js"]')) return;
+    const beacon = document.createElement('script');
+    beacon.type = 'module';
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.setAttribute('data-cf-beacon', '{"token": "a44dd2c2b6e644e8b0e7d26656231082"}');
+    document.body.appendChild(beacon);
+  };
+  // Let any automatically injected beacon become visible before checking for duplicates.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install, { once: true });
+  } else {
+    install();
+  }
+})();
+</script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
