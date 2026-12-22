@@ -1,1 +1,16 @@
-{"name":"leo-interactive","compatibility_date":"2026-12-17","assets":{"directory":"./public"},"workers_dev":true}
+{
+  "name": "leo-interactive",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/homepage-view"
+    ]
+  },
+  "workers_dev": true,
+  "main": "src/worker.mjs",
+  "observability": {
+    "enabled": false
+  }
+}
