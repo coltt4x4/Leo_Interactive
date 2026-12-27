@@ -46,7 +46,7 @@ export function render(host, params) {
     if (show) {
       const board=renderWorkboard(demo);
       if(board)steps.append(board);
-      if (!board || demo.prompt?.key?.startsWith('wp.') || demo.prompt?.key?.startsWith('q.missing')) {
+      if (!board || (!board.querySelector('.concept-visual') && (demo.prompt?.key?.startsWith('wp.') || demo.prompt?.key?.startsWith('q.missing')))) {
         const list=el('ol',{class:'steps worked-steps'});
         demo.steps.map(resolve).filter(Boolean).forEach(s => list.append(el('li', {}, s)));
         steps.append(list);

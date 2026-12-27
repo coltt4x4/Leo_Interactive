@@ -156,7 +156,7 @@ export function runPlay(host, cfg) {
       if (board) stepsEl.append(board);
       // Keep the original written explanations for topics without a board,
       // and for word problems where the story-to-equation reasoning matters.
-      if (!board || question.prompt?.key?.startsWith('wp.') || question.prompt?.key?.startsWith('q.missing')) {
+      if (!board || (!board.querySelector('.concept-visual') && (question.prompt?.key?.startsWith('wp.') || question.prompt?.key?.startsWith('q.missing')))) {
         const list=el('ol',{class:'steps worked-steps'});
         activity.steps().forEach(s => list.append(el('li', {}, s)));
         stepsEl.append(list);
