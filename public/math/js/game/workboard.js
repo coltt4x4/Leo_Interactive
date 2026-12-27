@@ -3,6 +3,7 @@
 import { el } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { R } from '../math/rational.js';
+import { conceptBoardFor, renderConcept } from './concept-board.js';
 
 const row=(value,operator='',opts={})=>({value:String(value),operator,...opts});
 const dp=v=>(String(v).split('.')[1]||'').length;
@@ -132,7 +133,9 @@ export function workboardsFor(q){
       else if(p.kind==='div')boards=[divide(p.a,p.b)];
       else boards=[fractions(q,p)];
   }
-  return boards.filter(Boolean);
+  const written=boards.filter(Boolean);
+  if(written.length)return written;
+  const concept=conceptBoardFor(q);return concept?[concept]:[];
 }
 
 function expression(values){
@@ -156,7 +159,8 @@ export function renderWorkboard(q,hint=false){
   panel.append(el('h3',{},t(hint?'board.hint':'board.title')));
   for(const b of (hint?boards.slice(0,1):boards)){
     const fig=el('figure',{class:'board-figure'},el('figcaption',{},label(b.title)));
-    if(b.equations)fig.append(el('div',{class:'board-equations'},(hint?b.hintEquations:b.equations).map(expression)));
+    if(b.concept)fig.append(renderConcept(b.concept,hint));
+    else if(b.equations)fig.append(el('div',{class:'board-equations'},(hint?b.hintEquations:b.equations).map(expression)));
     else fig.append(makeTable(hint?b.hintRows:b.rows));
     const notes=hint?b.hintNotes:b.notes;
     if(notes?.length)fig.append(el('ol',{class:'board-notes'},notes.map(m=>el('li',{},label(m)))));
