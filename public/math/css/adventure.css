@@ -169,3 +169,32 @@ html[data-contrast=high] .journey-stars{color:#000}
 .worked-steps li::marker{color:#23674c;font-weight:800}
 .worked-steps li:last-child{margin-top:.4rem;padding:.6rem;background:#dcefe1;border-radius:.5rem;font-weight:800}
 .worked-steps[hidden]{display:none!important}
+
+/* Classroom whiteboard: vertically aligned digits and hand-worked rows. */
+.math-board{margin:1rem 0;padding:clamp(.8rem,2.5vw,1.4rem);background:#fffdf5;border:2px solid #c8d9bf;border-radius:1rem;color:#18372c;box-shadow:0 3px 0 #d6e4d1;max-width:100%;min-width:0}
+.math-board h3{margin:0 0 .6rem;font-size:1.1rem;color:#225c44}
+.board-figure{margin:.8rem 0 0;min-width:0}
+.board-figure figcaption{font-size:.95rem;font-weight:700;color:#385f4d;margin-bottom:.55rem}
+.board-numbers{border-collapse:collapse;width:auto;max-width:100%;margin:.35rem auto .7rem;direction:ltr;table-layout:auto}
+.board-numbers td{padding:.2rem .35rem;vertical-align:middle}
+.board-op,.board-number{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:clamp(1.25rem,4.5vw,2rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25;text-align:right;white-space:pre}
+.board-op{padding-right:.2rem!important;color:#287354}
+.board-number{letter-spacing:.025em}
+.board-annotation{font-size:clamp(.77rem,2vw,.95rem);font-weight:600;color:#476b58;overflow-wrap:break-word;max-width:22ch;min-width:0;text-align:start}
+.board-rule .board-op,.board-rule .board-number{border-top:2px solid #325f49}
+.board-numbers .answer .board-number{color:#1b6e42;background:#e3f2dc;border-radius:0 0 .3rem .3rem}
+.board-numbers .pending .board-number{color:#9a5b21;background:#fff2d5}
+.board-numbers .carry .board-number{font-size:clamp(1.25rem,4.5vw,2rem);font-weight:500;color:#b15b2d}
+.board-numbers .quotient .board-number{color:#226c48}
+.board-numbers .remainder .board-number{color:#744b16}
+.board-notes{margin:.5rem 0 0;padding-inline-start:1.5rem;font-size:.96rem;line-height:1.5}
+.board-notes li{margin:.3rem 0;overflow-wrap:anywhere}
+.board-equations{display:grid;gap:.65rem;justify-items:center;margin:.6rem 0}
+.board-equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(.22rem,1.4vw,.65rem);font-size:clamp(1.1rem,4vw,1.7rem);font-weight:700;direction:ltr}
+.board-fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;min-width:1.3em;line-height:1.2}
+.board-fraction span{padding:.12em .22em}
+.board-fraction span:first-child{border-bottom:2px solid #325f49}
+.board-equation:last-child{color:#1b6e42}
+#visual-hint[hidden],#worked-steps[hidden],#lesson-worked-steps[hidden]{display:none!important}
+@media(max-width:420px){.math-board{padding:.65rem}.board-numbers td{padding:.2rem .18rem}.board-annotation{max-width:15ch;font-size:.76rem}.board-op,.board-number,.board-numbers .carry .board-number{font-size:1.25rem}}
+.board-figure{overflow-x:auto}
