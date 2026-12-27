@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-motion="full" data-contrast="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leo Interactive — Math Adventure K–5</title>
+<meta name="description" content="Free, offline math adventure for kindergarten through grade 5. No accounts, no ads, no tracking.">
+<meta name="theme-color" content="#205d48">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/adventure.css">
+<script>
+  // Browsers block ES-module imports from file://. Use the generated classic
+  // bundle only for a locally opened ZIP; hosted builds retain ES modules.
+  const script = document.createElement('script');
+  const local = location.protocol === 'file:';
+  if (!local) script.type = 'module';
+  script.src = local ? 'js/local-bundle.js' : 'js/main.js';
+  script.addEventListener('error', () => {
+    const show = () => {
+      const main = document.getElementById('main');
+      if (main) main.textContent = 'Game scripts could not load. Extract the entire ZIP before opening index.html, or reload the hosted page.';
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+    else show();
+  });
+  document.head.append(script);
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to main content</a>
+
+<header class="app-header" role="banner">
+  <button id="btn-back" class="icon-btn" hidden aria-label="Back">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <h1 id="app-title" class="app-title">Leo Interactive — Math Adventure</h1>
+  <a class="all-games-link" href="../#games" aria-label="Back to all Leo Interactive games">All Games</a>
+  <div class="header-spacer"></div>
+  <button id="btn-home" class="icon-btn" aria-label="Home">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 11 L12 3 L21 11 M6 10 V21 H18 V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+
+<nav class="app-nav" role="navigation" aria-label="Primary">
+  <a href="#play" data-nav="home" data-i18n="nav.home">Home</a>
+  <a href="#play" data-nav="practice" data-i18n="nav.practice">Practice</a>
+  <a href="#play" data-nav="adventure" data-i18n="nav.adventure">Adventure</a>
+  <a href="#play" data-nav="review" data-i18n="nav.review">Review</a>
+  <a href="#play" data-nav="achievements" data-i18n="nav.achievements">Badges</a>
+  <a href="#play" data-nav="progress" data-i18n="nav.progress">Progress</a>
+  <a href="#play" data-nav="settings" data-i18n="nav.settings">Settings</a>
+</nav>
+
+<main id="main" tabindex="-1"><p class="card" role="status">Loading Math Adventure…</p></main>
+
+<div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="alert-live" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+<noscript>
+  <p class="noscript">This game needs JavaScript enabled. / هذا التطبيق يحتاج إلى تفعيل جافاسكربت.</p>
+</noscript>
+</body>
+</html>

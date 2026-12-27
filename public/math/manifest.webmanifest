@@ -1,0 +1,16 @@
+{
+  "name": "Leo Interactive — Math Adventure K–5",
+  "short_name": "Math Adventure",
+  "description": "Free offline math practice for kindergarten through grade 5.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f4ea",
+  "theme_color": "#205d48",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
