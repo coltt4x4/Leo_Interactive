@@ -212,8 +212,8 @@ function shapeCompose({ target, parts }) {
 }
 
 /* ---------- angle ---------- */
-function angle({ deg, showMeasure }) {
-  const r = 130, cx = 40, cy = 170;
+function angle({ deg, protractor }) {
+  const r = 130, cx = 150, cy = 170;
   const a = deg * Math.PI / 180;
   const x2 = cx + r * Math.cos(a), y2 = cy - r * Math.sin(a);
   const arcR = 46;
@@ -226,7 +226,15 @@ function angle({ deg, showMeasure }) {
     sv('circle', { cx, cy, r: 5, fill: '#20302a' })
   ];
   if (deg === 90) g.push(sv('rect', { x: cx + 8, y: cy - 22, width: 14, height: 14, fill: 'none', stroke: '#c96f4a', 'stroke-width': 2.5 }));
-  if (showMeasure) g.push(txt(cx + 90, cy - 20, `${deg}°`, { 'font-weight': 'bold', fill: '#c96f4a' }));
+  if (protractor) {
+    const ticks = [sv('path', {d: `M${cx+r} ${cy} A${r} ${r} 0 0 0 ${cx-r} ${cy}`, fill:'none', stroke:'#58766b','stroke-width':1.5})];
+    for(let d=0;d<=180;d+=5){
+      const a=d*Math.PI/180, major=d%30===0, inner=r-(major?12:6);
+      ticks.push(sv('line',{x1:cx+r*Math.cos(a),y1:cy-r*Math.sin(a),x2:cx+inner*Math.cos(a),y2:cy-inner*Math.sin(a),stroke:'#58766b','stroke-width':major?2:1}));
+      if(major)ticks.push(txt(cx+(r-23)*Math.cos(a),cy-(r-23)*Math.sin(a)+(d===0||d===180?17:4),String(d),{'font-size':12,'text-anchor':'middle',fill:'#20302a'}));
+    }
+    g.unshift(...ticks);
+  }
   return wrap(300, 200, g, t('v.angle'));
 }
 
@@ -326,7 +334,7 @@ function graph({ cats, values, scale, picture }) {
       g.push(sv('rect', { x, y: chartH + 20 - bh, width: barW, height: bh, fill: PALETTE[i % PALETTE.length], stroke: '#20302a', 'stroke-width': 2 }));
       g.push(txt(x + barW / 2, chartH + 12 - bh, String(values[i]), { 'font-size': 13, 'font-weight': 'bold' }));
     }
-    g.push(txt(x + barW / 2, chartH + 44, `${i + 1}`, { 'font-size': 13 }));
+    g.push(txt(x + barW / 2, chartH + 44, `${i + 1} ${cat}`, { 'font-size': 13 }));
   });
   if (scale > 1) g.push(txt(pad - 12, 20, `×${scale}`, { 'font-size': 13, 'text-anchor': 'start' }));
   return wrap(w, h, g, t('v.graph'));

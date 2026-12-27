@@ -1,8 +1,9 @@
 import { clamp } from '../math/check.js';
+import { workedSteps } from './worked-steps.js';
 
 export function makeQ(topic, level, activity, data, answer, extra = {}) {
   const lo = topic.levels[0], hi = topic.levels[1];
-  return {
+  const question = {
     topicId: topic.id, world: topic.world, grade: topic.grade,
     level: clamp(level, lo, hi), activity, data,
     answer, accept: extra.accept || [],
@@ -13,6 +14,8 @@ export function makeQ(topic, level, activity, data, answer, extra = {}) {
     visual: extra.visual || null,
     meta: extra.meta || {}
   };
+  question.steps = workedSteps(question) || question.steps;
+  return question;
 }
 
 export function pickLevel(topic, rng, level) {

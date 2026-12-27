@@ -617,8 +617,8 @@ function shapeCompose({ target, parts }) {
 }
 
 /* ---------- angle ---------- */
-function angle({ deg, showMeasure }) {
-  const r = 130, cx = 40, cy = 170;
+function angle({ deg, protractor }) {
+  const r = 130, cx = 150, cy = 170;
   const a = deg * Math.PI / 180;
   const x2 = cx + r * Math.cos(a), y2 = cy - r * Math.sin(a);
   const arcR = 46;
@@ -631,7 +631,15 @@ function angle({ deg, showMeasure }) {
     sv('circle', { cx, cy, r: 5, fill: '#20302a' })
   ];
   if (deg === 90) g.push(sv('rect', { x: cx + 8, y: cy - 22, width: 14, height: 14, fill: 'none', stroke: '#c96f4a', 'stroke-width': 2.5 }));
-  if (showMeasure) g.push(txt(cx + 90, cy - 20, `${deg}°`, { 'font-weight': 'bold', fill: '#c96f4a' }));
+  if (protractor) {
+    const ticks = [sv('path', {d: `M${cx+r} ${cy} A${r} ${r} 0 0 0 ${cx-r} ${cy}`, fill:'none', stroke:'#58766b','stroke-width':1.5})];
+    for(let d=0;d<=180;d+=5){
+      const a=d*Math.PI/180, major=d%30===0, inner=r-(major?12:6);
+      ticks.push(sv('line',{x1:cx+r*Math.cos(a),y1:cy-r*Math.sin(a),x2:cx+inner*Math.cos(a),y2:cy-inner*Math.sin(a),stroke:'#58766b','stroke-width':major?2:1}));
+      if(major)ticks.push(txt(cx+(r-23)*Math.cos(a),cy-(r-23)*Math.sin(a)+(d===0||d===180?17:4),String(d),{'font-size':12,'text-anchor':'middle',fill:'#20302a'}));
+    }
+    g.unshift(...ticks);
+  }
   return wrap(300, 200, g, t('v.angle'));
 }
 
@@ -731,7 +739,7 @@ function graph({ cats, values, scale, picture }) {
       g.push(sv('rect', { x, y: chartH + 20 - bh, width: barW, height: bh, fill: PALETTE[i % PALETTE.length], stroke: '#20302a', 'stroke-width': 2 }));
       g.push(txt(x + barW / 2, chartH + 12 - bh, String(values[i]), { 'font-size': 13, 'font-weight': 'bold' }));
     }
-    g.push(txt(x + barW / 2, chartH + 44, `${i + 1}`, { 'font-size': 13 }));
+    g.push(txt(x + barW / 2, chartH + 44, `${i + 1} ${cat}`, { 'font-size': 13 }));
   });
   if (scale > 1) g.push(txt(pad - 12, 20, `×${scale}`, { 'font-size': 13, 'text-anchor': 'start' }));
   return wrap(w, h, g, t('v.graph'));
@@ -1426,14 +1434,14 @@ function runPlay(host, cfg) {
   const promptEl = el('p', { class: 'prompt', id: 'q-prompt' });
   const activityHost = el('div', { class: 'stage' });
   const feedback = el('div', { class: 'feedback', role: 'status' }, t('fb.pickAnswer'));
-  const stepsEl = el('ol', { class: 'steps', hidden: true });
+  const stepsEl = el('ol', { class: 'steps worked-steps', id: 'worked-steps', hidden: true });
   const btnRow = el('div', { class: 'btn-row' });
   card.append(promptEl, activityHost, feedback, stepsEl, btnRow);
   host.append(head, card);
 
   const btnCheck = el('button', { type: 'button', class: 'btn' }, t('btn.check'));
   const btnHint = el('button', { type: 'button', class: 'btn secondary' }, t('btn.hint'));
-  const btnExplain = el('button', { type: 'button', class: 'btn ghost' }, t('btn.explain'));
+  const btnExplain = el('button', { type: 'button', class: 'btn ghost', 'aria-controls': 'worked-steps', 'aria-expanded': 'false' }, t('btn.explain'));
   const btnNext = el('button', { type: 'button', class: 'btn', hidden: true }, t('btn.next'));
   const btnQuit = el('button', { type: 'button', class: 'btn ghost' }, t('btn.exit'));
   btnRow.append(btnCheck, btnHint, btnExplain, btnNext, btnQuit);
@@ -1465,6 +1473,7 @@ function runPlay(host, cfg) {
     feedback.className = 'feedback';
     feedback.textContent = t('fb.pickAnswer');
     stepsEl.hidden = true; clear(stepsEl);
+    btnExplain.setAttribute('aria-expanded', 'false'); btnExplain.textContent = t('btn.explain');
     btnNext.hidden = true; btnCheck.disabled = false;
 
     if (index >= queue.length) return finish();
@@ -1533,10 +1542,13 @@ function runPlay(host, cfg) {
   });
 
   btnExplain.addEventListener('click', () => {
+    const show = stepsEl.hidden;
     clear(stepsEl);
-    activity.steps().forEach(s => stepsEl.append(el('li', {}, s)));
-    stepsEl.hidden = false;
-    announce(t('fb.stepsShown'));
+    if (show) activity.steps().forEach(s => stepsEl.append(el('li', {}, s)));
+    stepsEl.hidden = !show;
+    btnExplain.setAttribute('aria-expanded', String(show));
+    btnExplain.textContent = t(show ? 'worked.hide' : 'btn.explain');
+    if (show) announce(t('fb.stepsShown'));
   });
 
   btnNext.addEventListener('click', () => { index++; load(); });
@@ -2145,7 +2157,7 @@ const {makeQ, hint, step, mcOptions} = require("generators/util.js");
 function makeGraph(rng, level) {
   const cats = rng.shuffle(['🍎', '🍌', '🍇', '🍊', '🍓']).slice(0, level === 1 ? 3 : 4);
   const scale = level === 1 ? 1 : rng.pick([2, 5, 10]);
-  const values = cats.map(() => rng.int(1, level === 1 ? 6 : 10) * scale);
+  const values = rng.sample(Array.from({length: level === 1 ? 6 : 10}, (_, i) => (i + 1) * scale), cats.length);
   return { cats, values, scale, picture: level === 1 };
 }
 
@@ -2158,7 +2170,8 @@ function barGraph(topic, { level, rng }) {
   else if (mode === 2) {
     const j = (i + 1) % g.cats.length;
     ans = Math.abs(g.values[i] - g.values[j]);
-    prompt = { key: 'q.graphDifference', index: i + 1, index2: j + 1 };
+    const [larger, smaller] = g.values[i] >= g.values[j] ? [i, j] : [j, i];
+    prompt = { key: 'q.graphDifference', index: larger + 1, index2: smaller + 1 };
   } else {
     const max = Math.max(...g.values), min = Math.min(...g.values);
     ans = g.cats[g.values.indexOf(max)];
@@ -2225,9 +2238,9 @@ function equivalentFractions(topic, { level, rng }) {
   const ans = askNumerator ? num : den;
   const opts = mcOptions(rng, ans, rng.distractors(ans, 3, { min: 1 }).map(Number));
   return makeQ(topic, level, 'mc', {
-    a: base.n, b: base.d, c: askNumerator ? '?' : den, d: askNumerator ? den : '?', e: ans, options: opts
+    a: base.n, b: base.d, c: askNumerator ? '?' : num, d: askNumerator ? den : '?', e: ans, options: opts
   }, ans, {
-    prompt: { key: 'q.equivalent', a: base.n, b: base.d, c: askNumerator ? '?' : den, d: askNumerator ? den : '?' },
+    prompt: { key: 'q.equivalent', a: base.n, b: base.d, c: askNumerator ? '?' : num, d: askNumerator ? den : '?' },
     hints: [hint('h.multiplyTopAndBottom', { k })],
     steps: [step('s.eqFracAnswer', { k, ans })]
   });
@@ -2314,7 +2327,7 @@ function multiplyFractions(topic, { level, rng }) {
 function divideUnitFractions(topic, { level, rng }) {
   const den = rng.pick([2, 3, 4, 5]);
   const whole = rng.int(1, level === 1 ? 2 : 4);
-  const r = R(whole * den, 1).div(R(1, den));
+  const r = R(whole, 1).div(R(1, den));
   const ans = String(r.n);
   return makeQ(topic, level, 'entry', { whole, den }, ans, {
     prompt: { key: 'q.howManyUnitFractions', whole, den },
@@ -2395,13 +2408,13 @@ function anglesLines(topic, { level, rng }) {
     });
   }
   if (mode === 2) {
-    const deg = rng.int(level === 1 ? 20 : 15, 165);
+    const deg = rng.int(3, 33) * 5;
     return makeQ(topic, level, 'entry', { deg }, deg, {
       prompt: { key: 'q.measureAngle' },
       accept: [String(deg), `${deg}°`],
       hints: [hint('h.countDegreeMarks')],
       steps: [step('s.angleMeasureAnswer', { deg })],
-      visual: { kind: 'angle', deg, showMeasure: level >= 3 }
+      visual: { kind: 'angle', deg, protractor: true }
     });
   }
   const sym = rng.bool();
@@ -2663,7 +2676,7 @@ function placeValue3(topic, { level, rng }) {
 function decimalPlace(topic, { level, rng }) {
   const whole = rng.int(1, 999);
   const d1 = rng.int(0, 9), d2 = rng.int(0, 9), d3 = level === 3 ? rng.int(0, 9) : 0;
-  const value = `${whole}.${d1}${d2}${d3 ? d3 : ''}`;
+  const value = `${whole}.${d1}${d2}${level === 3 ? d3 : ''}`;
   const place = rng.pick(level === 3 ? ['tenths', 'hundredths', 'thousandths'] : ['tenths', 'hundredths']);
   const digit = place === 'tenths' ? d1 : place === 'hundredths' ? d2 : d3;
   const opts = mcOptions(rng, digit, rng.distractors(digit, 3, { min: 0, max: 9 }).map(Number));
@@ -2700,7 +2713,7 @@ function decimals(topic, { level, rng }) {
   }
   const a = (rng.int(1, 9) + rng.int(0, 9) / 10).toFixed(1);
   const b = (rng.int(1, 9) + rng.int(0, 9) / 10).toFixed(1);
-  const ans = parseFloat(a) > parseFloat(b) ? 'a' : 'b';
+  const ans = Number(a) > Number(b) ? 'a' : Number(a) < Number(b) ? 'b' : 'equal';
   return makeQ(topic, level, 'mc', {
     a, b, options: [{ label: a, value: 'a' }, { label: b, value: 'b' }, { label: { key: 'opt.equal' }, value: 'equal' }]
   }, ans, {
@@ -2770,8 +2783,8 @@ function wordProblem(topic, { level, rng }) {
 
 function multiStep(topic, { level, rng }) {
   const name = pickName(rng);
-  const a = rng.int(10, 60), b = rng.int(5, 30), c = rng.int(2, 4);
-  const ans = (a - b) * c;
+  const c = rng.int(2, 4), ans = rng.int(2, 10), b = rng.int(5, 30);
+  const a = b + c * ans;
   return makeQ(topic, level, 'entry', { a, b, c }, ans, {
     prompt: { key: 'wp.multiStep', params: { name, a, b, c } },
     hints: [hint('h.doFirstStep')],
@@ -2819,9 +2832,10 @@ Object.defineProperty(exports, "realWorld", { enumerable:true, get:()=>realWorld
 };
 factories["generators/util.js"] = (require,exports) => {
 const {clamp} = require("math/check.js");
+const {workedSteps} = require("generators/worked-steps.js");
 function makeQ(topic, level, activity, data, answer, extra = {}) {
   const lo = topic.levels[0], hi = topic.levels[1];
-  return {
+  const question = {
     topicId: topic.id, world: topic.world, grade: topic.grade,
     level: clamp(level, lo, hi), activity, data,
     answer, accept: extra.accept || [],
@@ -2832,6 +2846,8 @@ function makeQ(topic, level, activity, data, answer, extra = {}) {
     visual: extra.visual || null,
     meta: extra.meta || {}
   };
+  question.steps = workedSteps(question) || question.steps;
+  return question;
 }
 
 function pickLevel(topic, rng, level) {
@@ -2860,6 +2876,248 @@ Object.defineProperty(exports, "pickName", { enumerable:true, get:()=>pickName }
 Object.defineProperty(exports, "mcOptions", { enumerable:true, get:()=>mcOptions });
 Object.defineProperty(exports, "hint", { enumerable:true, get:()=>hint });
 Object.defineProperty(exports, "step", { enumerable:true, get:()=>step });
+};
+factories["generators/worked-steps.js"] = (require,exports) => {
+// Build a worked solution from the question actually being displayed.
+// All explanatory text is represented as localization keys. No new random
+// values, state changes, answer submission, network requests or evaluation.
+const {R} = require("math/rational.js");
+const w=(key,params={})=>({key:'worked.'+key,params});
+const math=calc=>w('calculation',{calc});
+const time=(h,m)=>h+':'+String(m).padStart(2,'0');
+const relation=(a,b)=>a>b?'>':a<b?'<':'=';
+const parts=n=>String(n).split('').map((v,i,all)=>Number(v)*10**(all.length-i-1)).filter(Boolean);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a*b/gcd(a,b);
+const fraction=(n,d)=>n+'/'+d;
+const fractionSteps=(n,d)=>{
+  const simplified=R(n,d), divisor=gcd(n,d);
+  return divisor>1?[w('reduceFraction',{n,d,divisor,result:simplified.toString()})]:[];
+};
+function answerFor(q){
+  if(q.activity==='match')return w('matchFinished');
+  if(q.activity==='sort')return w('sortFinished');
+  const opt=q.options?.find(o=>String(o.value)===String(q.answer));
+  if(opt)return w('answer',{answer:typeof opt.label==='object'?opt.label.key:opt.label});
+  const a=q.answer;
+  if(a&&typeof a==='object'){
+    if('q' in a)return w('answerRemainder',{q:a.q,r:a.r});
+    if('h' in a)return w('answer',{answer:time(a.h,a.m)});
+    if('n' in a)return w('answer',{answer:fraction(a.n,a.d)});
+    if('x' in a)return w('answer',{answer:'('+a.x+', '+a.y+')'});
+  }
+  return w('answer',{answer:String(a)});
+}
+function count(n){
+  return [w('countEach'),n===0?w('noObjects'):w('countSequence',{sequence:Array.from({length:n},(_,i)=>i+1).join(', '),n})];
+}
+function addSub(a,b,subtract=false){
+  a=Number(a);b=Number(b);
+  const op=subtract?'−':'+', direction=subtract?'worked.backward':'worked.forward';
+  if(b<=10){
+    const seq=Array.from({length:b},(_,i)=>a+(subtract?-1:1)*(i+1));
+    return [w('startCount',{a,b,direction}),b===0?w('noChange',{a}):w('countMoves',{sequence:seq.join(', ')}),math(a+' '+op+' '+b+' = '+(subtract?a-b:a+b))];
+  }
+  const p=parts(b);let running=a;
+  return [w('splitNumber',{b,parts:p.join(' + ')}),w('applyParts',{a,operation:subtract?'worked.subtract':'worked.add'}),...p.map(x=>{const next=running+(subtract?-x:x),calc=running+' '+op+' '+x+' = '+next;running=next;return math(calc);})];
+}
+function multiply(a,b){
+  if(a<=12 && b<=12){
+    return [w('equalGroups',{groups:a,per:b}),math(Array(a).fill(b).join(' + ')+' = '+(a*b))];
+  }
+  const p=parts(b), pp=p.map(x=>a*x);
+  return [w('splitNumber',{b,parts:p.join(' + ')}),w('partialProducts',{a}),...p.map((x,i)=>math(a+' × '+x+' = '+pp[i])),math(pp.join(' + ')+' = '+(a*b))];
+}
+function divide(a,b){
+  const quotient=Math.floor(a/b),r=a%b;
+  if(quotient<=12){
+    return [w('divideGroups',{a,b}),w('completeGroups',{b,q:quotient,product:b*quotient}),math(a+' − '+b*quotient+' = '+r),w('checkDivision',{b,q:quotient,r,a})];
+  }
+  let rem=0;
+  const steps=[w('longDivision',{a,b})];
+  for(const d of String(a)){
+    const current=rem*10+Number(d), digit=Math.floor(current/b);
+    rem=current-b*digit;
+    steps.push(w('divisionDigit',{digitIn:d,current,b,digit,product:digit*b,rem}));
+  }
+  steps.push(w('checkDivision',{b,q:quotient,r,a}));return steps;
+}
+function decimal(a,b,op){
+  const as=String(a),bs=String(b);
+  const pa=(as.split('.')[1]||'').length,pb=(bs.split('.')[1]||'').length;
+  const dp=Math.max(pa,pb), factor=10**dp;
+  if(op==='×'){
+    const x=Math.round(Number(a)*10**pa),y=Math.round(Number(b)*10**pb),product=x*y;
+    return [w('decimalRemove',{a,b,x,y}),math(x+' × '+y+' = '+product),w('decimalRestoreProduct',{pa,pb,places:pa+pb,product,result:product/10**(pa+pb)})];
+  }
+  const x=Math.round(Number(a)*factor),y=Math.round(Number(b)*factor),result=op==='+'?x+y:x-y;
+  return [w('decimalAlign',{a,b,factor,x,y}),math(x+' '+op+' '+y+' = '+result),w('decimalRestore',{result,factor,answer:result/factor})];
+}
+function compareNumbers(a,b,decimalMode=false){
+  if(decimalMode){
+    const dp=Math.max((String(a).split('.')[1]||'').length,(String(b).split('.')[1]||'').length);
+    const scale=10**dp,x=Math.round(Number(a)*scale),y=Math.round(Number(b)*scale);
+    return [w('decimalCompare',{a,b,scale,x,y}),math(x+' '+relation(x,y)+' '+y),math(a+' '+relation(Number(a),Number(b))+' '+b)];
+  }
+  const len=Math.max(String(a).length,String(b).length),x=String(a).padStart(len,'0'),y=String(b).padStart(len,'0'),i=[...x].findIndex((d,j)=>d!==y[j]);
+  return [w('comparePlace',{a,b}),i<0?w('sameDigits'):w('firstDifference',{place:10**(len-i-1),a:x[i],b:y[i]}),math(a+' '+relation(a,b)+' '+b)];
+}
+function pattern(seq){
+  const by=seq[1]-seq[0],last=seq[seq.length-1],diffs=seq.slice(1).map((x,i)=>x+' − '+seq[i]+' = '+(x-seq[i]));
+  return [w('findDifference'),math(diffs.join('; ')),w('patternRule',{by}),math(last+' + '+by+' = '+(last+by))];
+}
+function commonFractions(n1,d1,n2,d2){
+  const den=lcm(d1,d2),x=n1*(den/d1),y=n2*(den/d2);
+  return {den,x,y,steps:d1===d2?[w('sameDen',{den})]:[w('commonDen',{d1,d2,den}),math(fraction(n1,d1)+' = '+fraction(x,den)+'; '+fraction(n2,d2)+' = '+fraction(y,den))]};
+}
+function shapeSteps(shape){
+  const features={
+    circle:'shapeCircle',oval:'shapeOval',triangle:'shapeTriangle',square:'shapeSquare',rectangle:'shapeRectangle',
+    hexagon:'shapeHexagon',rhombus:'shapeRhombus','triangle-right':'shapeRight','triangle-equi':'shapeEquilateral',
+    trapezoid:'shapeTrapezoid',parallelogram:'shapeParallelogram'
+  };
+  return [w('inspectShape'),w(features[shape])];
+}
+function workedSteps(q){
+  const p={...q.data,...q.prompt,...q.prompt?.params},k=q.prompt?.key,a=q.answer;
+  let s;
+  switch(k){
+    case 'q.count':case 'q.howManyDots':s=count(p.n);break;
+    case 'q.readNumber':s=[w('readDigits',{digits:String(p.n).split('').join(' · ')}),w('matchDigits',{n:p.n})];break;
+    case 'q.matchPairs':s=[w('matchMethod'),...p.pairs.map(x=>w('matchCount',{sequence:Array.from({length:x.dots},(_,i)=>i+1).join(', '),n:x.n}))];break;
+    case 'q.compareGroups':s=[w('groupCounts',{a:p.a,b:p.b}),math(p.a+' '+relation(p.a,p.b)+' '+p.b),w('groupCompare',{difference:Math.abs(p.a-p.b)})];break;
+    case 'q.compareLengths':s=[w('compareBars',{a:p.a,b:p.b,unit:p.unit}),math(p.a+' '+relation(p.a,p.b)+' '+p.b),w('lengthDifference',{difference:Math.abs(p.a-p.b),unit:p.unit})];break;
+    case 'q.nextInPattern':case 'q.skipCount':case 'q.ruleSequence':s=pattern(Array.isArray(p.seq)?p.seq:p.seq.split(',').map(Number));break;
+    case 'q.sortSmallToLarge':s=[w('sortMethod'),w('sortOrder')];break;
+    case 'q.add':s=addSub(p.a,p.b);break;
+    case 'q.sub':s=addSub(p.a,p.b,true);break;
+    case 'q.oneMore':s=addSub(p.n,1);break;
+    case 'q.oneLess':s=addSub(p.n,1,true);break;
+    case 'q.missingAddend':case 'q.missingSubtrahend':{
+      const missing=k==='q.missingAddend'?p.result-p.a:p.a-p.result;
+      s=[w(k==='q.missingAddend'?'undoAdd':'undoSub'),...addSub(k==='q.missingAddend'?p.result:p.a,k==='q.missingAddend'?p.a:p.result,true),w('checkEquation',{calc:p.a+(k==='q.missingAddend'?' + ':' − ')+missing+' = '+p.result})];break;
+    }
+    case 'q.mul':s=multiply(p.a,p.b);break;
+    case 'q.div':case 'q.divRemainder':s=divide(p.a,p.b);break;
+    case 'q.whichGreater':s=compareNumbers(p.a,p.b);break;
+    case 'q.whichGreaterDec':s=compareNumbers(p.a,p.b,true);break;
+    case 'q.whatNumber':case 'q.howManyTens':case 'q.howManyOnes':
+      s=[w('tensRods',{tens:p.tens,value:p.tens*10}),w('onesCubes',{ones:p.ones}),math(p.tens*10+' + '+p.ones+' = '+(p.tens*10+p.ones)),w(k==='q.whatNumber'?'askTotal':k==='q.howManyTens'?'askTens':'askOnes')];break;
+    case 'q.digitInPlace':{
+      const n=p.n;s=[w('placeChart',{hundreds:Math.floor(n/100),tens:Math.floor(n/10)%10,ones:n%10}),w('choosePlace',{place:p.placeKey,digit:a})];break;
+    }
+    case 'q.digitInDecimal':{
+      const digits=(String(p.value).split('.')[1]||'').padEnd(3,'0');
+      s=[w('decimalChart',{tenths:digits[0],hundredths:digits[1],thousandths:digits[2]}),w('choosePlace',{place:p.placeKey,digit:a})];break;
+    }
+    case 'q.oddOrEven':{
+      const digit=p.n%10;s=[w('onesDigit',{n:p.n,digit}),w('pairRule'),w('pairCount',{n:p.n,pairs:Math.floor(p.n/2),left:p.n%2})];break;
+    }
+    case 'q.primeOrComposite':{
+      const fs=Array.from({length:p.n},(_,i)=>i+1).filter(x=>p.n%x===0);
+      s=[w('factorRule'),w('listFactors',{n:p.n,fs:fs.join(', '),count:fs.length}),w(a==='prime'?'primeRule':'compositeRule')];break;
+    }
+    case 'q.isFactor':s=[w('factorRule'),math(p.n+' ÷ '+a+' = '+p.n/a),w('zeroRemainder')];break;
+    case 'q.isMultiple':s=[w('multipleRule',{n:p.n}),math(p.n+' × '+a/p.n+' = '+a),w('multipleCheck',{n:p.n,a})];break;
+    case 'q.roundTo':{
+      const low=Math.floor(p.n/p.place)*p.place,high=low+p.place,mid=low+p.place/2;
+      s=[w('roundNeighbors',{n:p.n,low,high}),w('midpoint',{mid}),w(p.n>=mid?'roundUp':'roundDown',{n:p.n,mid,answer:a})];break;
+    }
+    case 'q.evaluate':{
+      const nums=p.expr.match(/\d+/g).map(Number),[a1,b1,c1]=nums;
+      if(p.expr.startsWith('('))s=[w('parenthesesFirst'),math(a1+' + '+b1+' = '+(a1+b1)),math((a1+b1)+' × '+c1+' = '+a)];
+      else if(p.expr.includes('+'))s=[w('multiplyFirst'),math(b1+' × '+c1+' = '+b1*c1),math(a1+' + '+b1*c1+' = '+a)];
+      else s=[w('multiplyFirst'),math(a1+' × '+b1+' = '+a1*b1),math(a1*b1+' − '+c1+' = '+a)];
+      break;
+    }
+    case 'q.totalInArray':case 'q.howManyRows':case 'q.howManyCols':
+      s=[w('arrayRows',{rows:p.rows}),w('arrayCols',{cols:p.cols}),math(p.rows+' × '+p.cols+' = '+p.rows*p.cols),w(k==='q.totalInArray'?'askTotal':k==='q.howManyRows'?'askRows':'askCols')];break;
+    case 'q.addDec':s=decimal(p.a,p.b,'+');break;
+    case 'q.subDec':s=decimal(p.a,p.b,'−');break;
+    case 'q.mulDec':s=decimal(p.a,p.b,'×');break;
+    case 'q.shadedFraction':s=[w('fractionDen',{den:p.den}),w('fractionNum',{num:p.num}),w('fractionWrite',{num:p.num,den:p.den})];break;
+    case 'q.pointOnLine':s=[w('lineDen',{den:p.den}),w('lineJumps',{den:p.den,num:p.num}),w('fractionWrite',{num:p.num,den:p.den})];break;
+    case 'q.equivalent':{
+      const missingTop=p.c==='?',known=missingTop?p.d:p.c,start=missingTop?p.b:p.a,factor=known/start;
+      s=[w('sameFraction'),math(known+' ÷ '+start+' = '+factor),w('scaleFraction',{factor}),math(fraction(p.a,p.b)+' = '+fraction(p.a*factor,p.b*factor))];break;
+    }
+    case 'q.whichFractionGreater':{
+      const [n1,d1]=p.a.split('/').map(Number),[n2,d2]=p.b.split('/').map(Number),f=commonFractions(n1,d1,n2,d2);
+      s=[...f.steps,w('compareNumerators',{x:f.x,y:f.y,den:f.den}),math(p.a+' '+relation(f.x,f.y)+' '+p.b)];break;
+    }
+    case 'q.addLikeFrac':case 'q.subLikeFrac':{
+      const op=k==='q.addLikeFrac'?'+':'−',n=op==='+'?p.a+p.b:p.a-p.b;
+      s=[w('sameDen',{den:p.den}),math(p.a+' '+op+' '+p.b+' = '+n),w('keepDen',{n,den:p.den}),...fractionSteps(n,p.den)];break;
+    }
+    case 'q.addUnlikeFrac':{
+      const f=commonFractions(p.a,p.b,p.c,p.d),n=f.x+f.y;
+      s=[...f.steps,math(f.x+' + '+f.y+' = '+n),w('keepDen',{n,den:f.den}),...fractionSteps(n,f.den)];break;
+    }
+    case 'q.fracTimesWhole':{
+      const n=p.whole*p.num;
+      s=[w('fractionGroups',{whole:p.whole,num:p.num,den:p.den}),math(p.whole+' × '+p.num+' = '+n),w('keepDen',{n,den:p.den}),...fractionSteps(n,p.den)];break;
+    }
+    case 'q.fracTimesFrac':{
+      const n=p.a*p.c,d=p.b*p.d;
+      s=[w('multiplyTops'),math(p.a+' × '+p.c+' = '+n),w('multiplyBottoms'),math(p.b+' × '+p.d+' = '+d),w('fractionWrite',{num:n,den:d}),...fractionSteps(n,d)];break;
+    }
+    case 'q.howManyUnitFractions':s=[w('unitParts',{den:p.den}),w('wholeGroups',{whole:p.whole,den:p.den}),math(p.whole+' × '+p.den+' = '+p.whole*p.den)];break;
+    case 'q.nameShape':case 'q.classifyShape':s=shapeSteps(p.shape);break;
+    case 'q.shapesToMake':s=[w('composeMethod',{shape:p.targetKey}),w('countPieces',{parts:p.parts,sequence:Array.from({length:p.parts},(_,i)=>i+1).join(', ')})];break;
+    case 'q.angleType':s=[w('angleRight'),w('angleCompare',{deg:p.deg,comparison:relation(p.deg,90)}),w(p.deg<90?'angleAcute':p.deg===90?'angleExactlyRight':'angleObtuse')];break;
+    case 'q.measureAngle':s=[w('protractorZero'),w('protractorRead',{deg:p.deg})];break;
+    case 'q.symmetryQuestion':s=[w('symmetryFold'),w(a==='yes'?'symmetryYes':'symmetryNo')];break;
+    case 'q.areaOf':s=[w('areaFormula',{w:p.w,h:p.h}),math(p.w+' × '+p.h+' = '+p.w*p.h),w('areaUnits')];break;
+    case 'q.perimeterOf':s=[w('perimeterFormula'),math(p.w+' + '+p.h+' + '+p.w+' + '+p.h+' = '+2*(p.w+p.h)),w('perimeterUnits')];break;
+    case 'q.plotPoint':case 'q.coordinatesOf':{
+      const pt=k==='q.plotPoint'?{x:p.x,y:p.y}:q.visual.points.find(pt=>pt.label===p.label);
+      s=[w(k==='q.plotPoint'?'origin':'findPoint',{label:p.label}),w('across',{x:pt.x}),w('up',{y:pt.y}),w('coordOrder',{x:pt.x,y:pt.y})];break;
+    }
+    case 'q.howManyCubes':s=[w('layerSize',{l:p.l,w:p.w}),math(p.l+' × '+p.w+' = '+p.l*p.w),w('layers',{h:p.h,each:p.l*p.w}),math(p.l*p.w+' × '+p.h+' = '+p.l*p.w*p.h)];break;
+    case 'q.convertUnits':{
+      const factor={'ft:in':12,'yd:ft':3,'cm:mm':10,'m:cm':100,'lb:oz':16,'L:mL':1000}[p.from+':'+p.to];
+      s=[w('convertFact',{from:p.fromKey,to:p.toKey,factor}),w('convertMultiply',{n:p.n,factor}),math(p.n+' × '+factor+' = '+p.n*factor)];break;
+    }
+    case 'q.combineLengths':s=[w('sameUnit',{unit:p.unit}),...addSub(p.a,p.b)];break;
+    case 'q.howMuchMoney':{
+      const coins=[...p.coins].sort((a,b)=>b-a);let total=0;
+      s=[w('coinValues',{coins:coins.join(', ')}),...coins.map(c=>{const old=total;total+=c;return math(old+' + '+c+' = '+total);}),w('moneyUnits',{total})];break;
+    }
+    case 'q.whatTime':case 'q.setClock':{
+      s=[w(k==='q.whatTime'?'clockHour':'clockSetHour',{h:p.h}),w('clockMarks',{marks:p.m/5}),math(p.m/5+' × 5 = '+p.m),w('clockCombine',{time:time(p.h,p.m)})];break;
+    }
+    case 'q.elapsedBetween':{
+      const start=(p.h1%12)*60+p.m1,end=(p.h2%12)*60+p.m2;const elapsed=(end-start+720)%720;
+      s=[w('elapsedStart',{start:time(p.h1,p.m1),end:time(p.h2,p.m2)}),w('minutesFrom12',{h1:p.h1,m1:p.m1,start,h2:p.h2,m2:p.m2,end}),...(end<start?[w('clockWrap'),math(end+' + 720 − '+start+' = '+elapsed)]:[math(end+' − '+start+' = '+elapsed)])];break;
+    }
+    case 'q.graphValue':case 'q.scaledGraphValue':{
+      const v=p.graph.values[p.index-1],scale=p.graph.scale;
+      s=[w('graphItem',{index:p.index}),w('graphRead',{value:v}),w('graphScale',{scale,units:v/scale}),math(v/scale+' × '+scale+' = '+v)];break;
+    }
+    case 'q.graphDifference':{
+      const va=p.graph.values[p.index-1],vb=p.graph.values[p.index2-1];
+      s=[w('graphTwo',{i:p.index,j:p.index2,a:va,b:vb}),w('differenceMethod'),math(va+' − '+vb+' = '+(va-vb))];break;
+    }
+    case 'q.graphMost':{
+      const vals=p.graph.values;
+      s=[w('graphAll',{values:vals.map((v,i)=>(i+1)+': '+v).join(', ')}),w('graphLargest',{value:Math.max(...vals),index:vals.indexOf(Math.max(...vals))+1})];break;
+    }
+    case 'q.wpMulPlain':s=[w('wordGroup',{groups:p.groups,per:p.per}),...multiply(p.groups,p.per)];break;
+    case 'wp.multiStep':s=[w('storyRemove',{a:p.a,b:p.b}),...addSub(p.a,p.b,true),w('storyShare',{left:p.a-p.b,c:p.c}),...divide(p.a-p.b,p.c)];break;
+    case 'wp.changeFrom':s=[w('changeSetup',{paid:p.paid,price:p.price}),...addSub(p.paid,p.price,true),w('changeUnits')];break;
+    case 'wp.repeatMeasure':s=[w('ropeSetup',{len:p.len,times:p.times}),...decimal(p.len,p.times,'×'),w('metreUnits')];break;
+    case 'wp.fractionLeft':s=[w('boardParts',{den:p.den,eaten:p.eaten}),math(p.den+' − '+p.eaten+' = '+(p.den-p.eaten)),w('keepDen',{n:p.den-p.eaten,den:p.den})];break;
+    default:
+      if(p.kind==='add')s=[w('wordJoin',{a:p.a,b:p.b}),...addSub(p.a,p.b)];
+      else if(p.kind==='sub')s=[w('wordRemove',{a:p.a,b:p.b}),...addSub(p.a,p.b,true)];
+      else if(p.kind==='mul')s=[w('wordGroup',{groups:p.a,per:p.b}),...multiply(p.a,p.b)];
+      else if(p.kind==='div')s=[w(k==='wp.divShare'?'shareFriends':'fillBags',{a:p.a,b:p.b}),...divide(p.a,p.b)];
+      else return null; // New, unknown generator: retain its own original authored steps.
+  }
+  return [...s,answerFor(q)];
+}
+
+Object.defineProperty(exports, "workedSteps", { enumerable:true, get:()=>workedSteps });
 };
 factories["locales/ar.js"] = (require,exports) => {
 // Partial localization. Untranslated keys use the English dictionary via i18n.
@@ -3063,7 +3321,7 @@ const en = {
   'q.addUnlikeFrac': '{a}/{b} + {c}/{d} = ?',
   'q.fracTimesWhole': '{whole} × {num}/{den} = ?',
   'q.fracTimesFrac': '{a}/{b} × {c}/{d} = ?',
-  'q.howManyUnitFractions': 'How many {den}ths are in {whole} whole?',
+  'q.howManyUnitFractions': 'How many pieces of size 1/{den} are in {whole} whole(s)?',
   'q.nameShape': 'What is this shape?',
   'q.classifyShape': 'Which best describes this shape?',
   'q.shapesToMake': 'How many of these pieces make a {targetKey}?',
@@ -3104,7 +3362,7 @@ const en = {
   'wp.multiStep': '{name} had {a} cards, gave away {b}, then put the rest into {c} equal piles. How many in each pile?',
   'wp.changeFrom': 'An item costs {price} cents. You pay {paid} cents. How many cents change do you get?',
   'wp.repeatMeasure': 'One rope is {len} metres. You have {times} ropes. What is the total length in metres?',
-  'wp.fractionLeft': 'A board is {den} metres long. {eaten} metres are painted. What fraction of a metre is left?',
+  'wp.fractionLeft': 'A board is {den} metres long. {eaten} metres are painted. What fraction of the whole board is unpainted?',
 
   'h.countOneByOne': 'Touch each object once and say the number out loud.',
   'h.readLeftToRight': 'Read the digits from left to right.',
@@ -3460,7 +3718,168 @@ const en = {
   'v.coins': 'Coins', 'v.shape': 'Shape', 'v.compose': 'Pieces that make a {targetKey}',
   'v.angle': 'Angle', 'v.unitGrid': 'Grid {w} by {h}', 'v.bars': 'Length bars',
   'v.groupA': 'Group A', 'v.groupB': 'Group B', 'v.coordinatePlane': 'Coordinate grid',
-  'v.cubes': '{l} by {w} by {h} unit cubes', 'v.graph': 'Bar graph'
+  'v.cubes': '{l} by {w} by {h} unit cubes', 'v.graph': 'Bar graph',
+
+  // Worked solution templates (actual numbers supplied by each question).
+  "worked.calculation": "{calc}",
+  "worked.answer": "Answer: {answer}",
+  "worked.answerRemainder": "Answer: {q} remainder {r}.",
+  "worked.matchFinished": "Answer: each number matches the group with that many objects.",
+  "worked.sortFinished": "Answer: smallest → middle → largest.",
+  "worked.countEach": "Touch or point to one object at a time. Count each object only once.",
+  "worked.noObjects": "There are no objects, so the count is 0.",
+  "worked.countSequence": "Count aloud: {sequence}. The last number is {n}.",
+  "worked.forward": "forward",
+  "worked.backward": "backward",
+  "worked.add": "add",
+  "worked.subtract": "subtract",
+  "worked.startCount": "Start at {a}. Count {b} steps {direction}.",
+  "worked.noChange": "Moving zero steps leaves {a} unchanged.",
+  "worked.countMoves": "The numbers you land on are: {sequence}.",
+  "worked.splitNumber": "Break {b} into its place values: {parts}.",
+  "worked.applyParts": "Start with {a}; {operation} each part in turn.",
+  "worked.equalGroups": "Think of {groups} equal groups, with {per} in each group.",
+  "worked.partialProducts": "Multiply {a} by each part separately, then add the products.",
+  "worked.divideGroups": "Split {a} into groups of {b}.",
+  "worked.completeGroups": "There are {q} complete groups: {b} × {q} = {product}.",
+  "worked.checkDivision": "Check: {b} × {q} + {r} = {a}.",
+  "worked.longDivision": "Divide {a} by {b}, one digit at a time from left to right.",
+  "worked.divisionDigit": "Bring down {digitIn} to make {current}. {b} fits {digit} times. Subtract {product}; {rem} remains.",
+  "worked.decimalRemove": "Ignore the decimal points temporarily: {a} becomes {x} and {b} becomes {y}.",
+  "worked.decimalRestoreProduct": "Together the factors have {pa} + {pb} = {places} decimal places. Move the point left {places} places in {product}: {result}.",
+  "worked.decimalAlign": "Line up decimal points. Multiply both numbers by {factor} to work with whole numbers: {a} → {x}, {b} → {y}.",
+  "worked.decimalRestore": "Divide {result} by {factor} to put the decimal point back: {answer}.",
+  "worked.decimalCompare": "Use the same number of decimal places. Multiply both by {scale}: {a} becomes {x}, {b} becomes {y}.",
+  "worked.comparePlace": "Write {a} and {b} with digits lined up. Compare from the highest place value.",
+  "worked.sameDigits": "All corresponding digits are the same.",
+  "worked.firstDifference": "The first different digits are in the {place} place: {a} and {b}.",
+  "worked.findDifference": "Find how much each number changes from the previous number.",
+  "worked.patternRule": "The rule is to add {by} each time.",
+  "worked.sameDen": "Both fractions have denominator {den}. Their pieces have the same size.",
+  "worked.commonDen": "Find a common denominator: {den} is a multiple of both {d1} and {d2}.",
+  "worked.reduceFraction": "Divide both {n} and {d} by {divisor} to simplify to {result}.",
+  "worked.inspectShape": "Look carefully at the sides, corners and angles.",
+  "worked.shapeCircle": "A circle is round, with no straight sides or corners.",
+  "worked.shapeOval": "An oval is curved and longer in one direction, with no corners.",
+  "worked.shapeTriangle": "Count three straight sides and three corners.",
+  "worked.shapeSquare": "There are four equal sides and four right angles.",
+  "worked.shapeRectangle": "There are four right angles and opposite sides are equal.",
+  "worked.shapeHexagon": "Count six straight sides and six corners.",
+  "worked.shapeRhombus": "There are four equal sides; the angles shown are not right angles.",
+  "worked.shapeRight": "There are three sides, and one corner forms a right angle (90°).",
+  "worked.shapeEquilateral": "The three sides are equal in length.",
+  "worked.shapeTrapezoid": "There are four sides, with exactly one pair of parallel sides.",
+  "worked.shapeParallelogram": "Opposite sides are parallel; neither pair meets.",
+  "worked.readDigits": "Read the digits from left to right: {digits}.",
+  "worked.matchDigits": "Find the choice showing exactly {n}.",
+  "worked.matchMethod": "Count the dots in each group, then find the matching numeral.",
+  "worked.matchCount": "Count: {sequence}. Match that group with {n}.",
+  "worked.groupCounts": "Count group A: {a}. Count group B: {b}.",
+  "worked.groupCompare": "The difference between the counts is {difference}.",
+  "worked.compareBars": "Line up the ends of the two bars: A is {a} {unit}; B is {b} {unit}.",
+  "worked.lengthDifference": "The lengths differ by {difference} {unit}.",
+  "worked.sortMethod": "Compare the sizes of the three items.",
+  "worked.sortOrder": "Put the smallest first, the largest last, and the remaining one in the middle.",
+  "worked.undoAdd": "To find the missing addend, subtract the part you know from the total.",
+  "worked.undoSub": "To find the missing amount taken away, subtract what is left from the starting amount.",
+  "worked.checkEquation": "Check by filling in the missing number: {calc}.",
+  "worked.tensRods": "Count {tens} tens. Each is worth 10, so they are worth {value} altogether.",
+  "worked.onesCubes": "Count the single cubes: {ones} ones.",
+  "worked.askTotal": "The question asks for the total value.",
+  "worked.askTens": "The question asks how many groups of ten, not the total value.",
+  "worked.askOnes": "The question asks how many single ones.",
+  "worked.placeChart": "From left to right: hundreds = {hundreds}, tens = {tens}, ones = {ones}.",
+  "worked.choosePlace": "Look at the {place} place. Its digit is {digit}.",
+  "worked.decimalChart": "After the decimal point: tenths = {tenths}, hundredths = {hundredths}, thousandths = {thousandths}.",
+  "worked.onesDigit": "The ones digit of {n} is {digit}.",
+  "worked.pairRule": "Even numbers make complete pairs. Odd numbers leave one unpaired.",
+  "worked.pairCount": "{n} makes {pairs} pairs, with {left} left over.",
+  "worked.factorRule": "A factor divides a number into equal groups with nothing left over.",
+  "worked.listFactors": "The factors of {n} are {fs}. There are {count} factors.",
+  "worked.primeRule": "A prime number has exactly two factors: 1 and itself.",
+  "worked.compositeRule": "A composite number has more than two factors.",
+  "worked.zeroRemainder": "The division has no remainder, so this choice is a factor.",
+  "worked.multipleRule": "A multiple of {n} is made by multiplying {n} by a whole number.",
+  "worked.multipleCheck": "Check that {a} is exactly a whole-number multiple of {n}.",
+  "worked.roundNeighbors": "Find the two neighboring multiples: {low} and {high}. The number is {n}.",
+  "worked.midpoint": "Halfway between them is {mid}.",
+  "worked.roundUp": "{n} is at or above {mid}, so round up to {answer}.",
+  "worked.roundDown": "{n} is below {mid}, so round down to {answer}.",
+  "worked.parenthesesFirst": "Do the addition inside the parentheses first.",
+  "worked.multiplyFirst": "Multiplication comes before addition or subtraction.",
+  "worked.arrayRows": "Count the horizontal rows: {rows}.",
+  "worked.arrayCols": "Count the columns down the grid: {cols}. Each row has {cols} items.",
+  "worked.askRows": "The question asks for the number of rows.",
+  "worked.askCols": "The question asks for the number of columns.",
+  "worked.fractionDen": "Count all equally sized parts in the whole: {den}. This is the denominator.",
+  "worked.fractionNum": "Count the shaded parts: {num}. This is the numerator.",
+  "worked.fractionWrite": "Write the numerator over the denominator: {num}/{den}.",
+  "worked.lineDen": "Each whole on the number line is split into {den} equal parts.",
+  "worked.lineJumps": "Count {num} jumps of size 1/{den} from zero to the marked point.",
+  "worked.sameFraction": "Equivalent fractions show the same amount. Find the multiplier using the numbers you know.",
+  "worked.scaleFraction": "Multiply the numerator AND the denominator by {factor}.",
+  "worked.compareNumerators": "With equal-sized pieces (denominator {den}), compare {x} pieces with {y} pieces.",
+  "worked.keepDen": "Use the new numerator {n} and keep the denominator {den}: {n}/{den}.",
+  "worked.fractionGroups": "There are {whole} groups of {num}/{den}.",
+  "worked.multiplyTops": "Multiply the two numerators.",
+  "worked.multiplyBottoms": "Multiply the two denominators.",
+  "worked.unitParts": "One whole contains {den} pieces of size 1/{den}.",
+  "worked.wholeGroups": "Each of the {whole} whole units contains {den} pieces.",
+  "worked.composeMethod": "Look at the separate pieces that combine to make the {shape}.",
+  "worked.countPieces": "Count each piece once: {sequence}. There are {parts} pieces.",
+  "worked.angleRight": "A right angle is 90°, like the corner of a square.",
+  "worked.angleCompare": "Compare the opening with 90°: {deg}° {comparison} 90°.",
+  "worked.angleAcute": "An angle smaller than 90° is acute.",
+  "worked.angleExactlyRight": "An angle of exactly 90° is a right angle.",
+  "worked.angleObtuse": "An angle greater than 90° but smaller than 180° is obtuse.",
+  "worked.protractorZero": "Start at 0° on the right-hand ray, at the center of the protractor.",
+  "worked.protractorRead": "Follow the 5° tick marks counterclockwise until the other ray. It meets the {deg}° mark.",
+  "worked.symmetryFold": "Imagine folding the shape along a line so its two halves overlap exactly.",
+  "worked.symmetryYes": "The two halves match along a line through the shape.",
+  "worked.symmetryNo": "No fold line makes the two halves of this shape match exactly.",
+  "worked.areaFormula": "Area counts the squares inside. There are {h} rows with {w} squares in each.",
+  "worked.areaUnits": "Area is measured in square units.",
+  "worked.perimeterFormula": "Perimeter is the distance around the outside. Add all four sides.",
+  "worked.perimeterUnits": "Perimeter is measured in length units.",
+  "worked.origin": "Start at the origin (0, 0), where the axes meet.",
+  "worked.findPoint": "Find the point labeled {label} and trace back to the two axes.",
+  "worked.across": "Read the horizontal x-coordinate: {x} units to the right.",
+  "worked.up": "Read the vertical y-coordinate: {y} units up.",
+  "worked.coordOrder": "Write the x-coordinate first and the y-coordinate second: ({x}, {y}).",
+  "worked.layerSize": "One layer has {l} by {w} cubes.",
+  "worked.layers": "There are {h} layers with {each} cubes per layer.",
+  "worked.convertFact": "Use the conversion: 1 {from} = {factor} {to}.",
+  "worked.convertMultiply": "There are {n} groups of {factor} smaller units.",
+  "worked.sameUnit": "Both measurements use {unit}, so add their lengths directly.",
+  "worked.coinValues": "List the coin values in cents, largest first: {coins}.",
+  "worked.moneyUnits": "The total is {total} cents.",
+  "worked.clockHour": "The short hand is at or just past {h}. This gives the hour.",
+  "worked.clockSetHour": "Place the short hand at hour {h}, moving it toward the next hour for the minutes.",
+  "worked.clockMarks": "Starting at 12, count {marks} five-minute jumps for the long hand.",
+  "worked.clockCombine": "Combine the hour and minutes: {time}.",
+  "worked.elapsedStart": "Start at {start} and move forward to {end}.",
+  "worked.minutesFrom12": "Convert the times to minutes since 12:00: {h1}:{m1} → {start} minutes; {h2}:{m2} → {end} minutes.",
+  "worked.clockWrap": "The clock passes 12:00, so add 720 minutes to the end's minute count.",
+  "worked.graphItem": "Find item {index} in the graph, counting from the left.",
+  "worked.graphRead": "Follow its bar or pictures to the marked value: {value}.",
+  "worked.graphScale": "Each unit of the graph scale represents {scale}. This value corresponds to {units} units of the scale.",
+  "worked.graphTwo": "Read items {i} and {j}: their values are {a} and {b}.",
+  "worked.differenceMethod": "To find how many more, subtract the smaller value from the larger.",
+  "worked.graphAll": "Read every item and its value: {values}.",
+  "worked.graphLargest": "The greatest value is {value}, at item {index}.",
+  "worked.wordJoin": "Combine the starting {a} with the additional {b}. Use addition.",
+  "worked.wordRemove": "Start with {a} and take away {b}. Use subtraction.",
+  "worked.wordGroup": "There are {groups} equal groups with {per} in each. Use multiplication.",
+  "worked.shareFriends": "Share {a} cookies equally among {b} friends. Divide to find how many each gets.",
+  "worked.fillBags": "Put {a} grapes into bags of {b} each. Divide to find the number of bags.",
+  "worked.storyRemove": "First subtract the {b} given away from the original {a}.",
+  "worked.storyShare": "Now share the remaining {left} equally among {c} piles.",
+  "worked.changeSetup": "Subtract the price of {price} cents from the {paid} cents paid.",
+  "worked.changeUnits": "The remaining amount is the change, in cents.",
+  "worked.ropeSetup": "There are {times} equal lengths of {len} metres. Multiply their length by the number of pieces.",
+  "worked.metreUnits": "The combined length is in metres.",
+  "worked.boardParts": "The whole board has {den} equal metre-long parts. {eaten} are painted.",
+  "worked.hide": "Hide steps"
 };
 
 Object.defineProperty(exports, "en", { enumerable:true, get:()=>en });
@@ -4232,13 +4651,15 @@ function render(host, params) {
   ex.append(demoHost);
   const api = makeApi();
   const ctrl = createActivity(demo.activity).mount(demoHost, demo, api);
-  const showBtn = el('button', { type: 'button', class: 'btn secondary' }, t('btn.showSteps'));
-  const steps = el('ol', { class: 'steps', hidden: true });
+  const showBtn = el('button', { type: 'button', class: 'btn secondary', 'aria-controls': 'lesson-worked-steps', 'aria-expanded': 'false' }, t('btn.showSteps'));
+  const steps = el('ol', { class: 'steps worked-steps', id: 'lesson-worked-steps', hidden: true });
   showBtn.addEventListener('click', () => {
+    const show = steps.hidden;
     clear(steps);
-    [demo.prompt ? resolve(demo.prompt) : '', ...demo.steps.map(resolve)].filter(Boolean)
-      .forEach(s => steps.append(el('li', {}, s)));
-    steps.hidden = false;
+    if (show) demo.steps.map(resolve).filter(Boolean).forEach(s => steps.append(el('li', {}, s)));
+    steps.hidden = !show;
+    showBtn.setAttribute('aria-expanded', String(show));
+    showBtn.textContent = t(show ? 'worked.hide' : 'btn.showSteps');
   });
   ex.append(showBtn, steps);
   host.append(ex);
