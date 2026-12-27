@@ -10,6 +10,7 @@ import { TOPICS } from '../curriculum/worlds.js';
 import { checkBadges } from './achievements.js';
 import { go } from '../core/router.js';
 import { mascot, worldTitle, starStrip } from './journey.js';
+import { renderWorkboard } from './workboard.js';
 
 export function runPlay(host, cfg) {
   const { profile, mode, world, topicId, count = 10, seed = '', queue, onFinish } = cfg;
@@ -33,9 +34,10 @@ export function runPlay(host, cfg) {
   const promptEl = el('p', { class: 'prompt', id: 'q-prompt' });
   const activityHost = el('div', { class: 'stage' });
   const feedback = el('div', { class: 'feedback', role: 'status' }, t('fb.pickAnswer'));
-  const stepsEl = el('ol', { class: 'steps worked-steps', id: 'worked-steps', hidden: true });
+  const hintBoard = el('div', { id:'visual-hint', hidden:true });
+  const stepsEl = el('div', { id:'worked-steps', hidden:true });
   const btnRow = el('div', { class: 'btn-row' });
-  card.append(promptEl, activityHost, feedback, stepsEl, btnRow);
+  card.append(promptEl, activityHost, feedback, hintBoard, stepsEl, btnRow);
   host.append(head, card);
 
   const btnCheck = el('button', { type: 'button', class: 'btn' }, t('btn.check'));
@@ -72,6 +74,7 @@ export function runPlay(host, cfg) {
     feedback.className = 'feedback';
     feedback.textContent = t('fb.pickAnswer');
     stepsEl.hidden = true; clear(stepsEl);
+    hintBoard.hidden = true; clear(hintBoard);
     btnExplain.setAttribute('aria-expanded', 'false'); btnExplain.textContent = t('btn.explain');
     btnNext.hidden = true; btnCheck.disabled = false;
 
@@ -136,6 +139,10 @@ export function runPlay(host, cfg) {
     const h = activity.hint();
     feedback.className = 'feedback';
     feedback.textContent = '💡 ' + h;
+    clear(hintBoard);
+    const board = renderWorkboard(queue[index], true);
+    hintBoard.hidden = !board || !stepsEl.hidden;
+    if (board) hintBoard.append(board);
     announce(h);
     speak(h);
   });
@@ -143,7 +150,18 @@ export function runPlay(host, cfg) {
   btnExplain.addEventListener('click', () => {
     const show = stepsEl.hidden;
     clear(stepsEl);
-    if (show) activity.steps().forEach(s => stepsEl.append(el('li', {}, s)));
+    if (show) {
+      const question=queue[index], board=renderWorkboard(question);
+      hintBoard.hidden=true; clear(hintBoard);
+      if (board) stepsEl.append(board);
+      // Keep the original written explanations for topics without a board,
+      // and for word problems where the story-to-equation reasoning matters.
+      if (!board || question.prompt?.key?.startsWith('wp.') || question.prompt?.key?.startsWith('q.missing')) {
+        const list=el('ol',{class:'steps worked-steps'});
+        activity.steps().forEach(s => list.append(el('li', {}, s)));
+        stepsEl.append(list);
+      }
+    }
     stepsEl.hidden = !show;
     btnExplain.setAttribute('aria-expanded', String(show));
     btnExplain.textContent = t(show ? 'worked.hide' : 'btn.explain');

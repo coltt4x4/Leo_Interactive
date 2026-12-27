@@ -8,6 +8,7 @@ import { go } from '../core/router.js';
 import { announce } from '../core/a11y.js';
 import { sameAnswer } from '../math/check.js';
 import { speak } from '../core/audio.js';
+import { renderWorkboard } from '../game/workboard.js';
 
 export const title = () => t('screen.lesson');
 
@@ -38,11 +39,19 @@ export function render(host, params) {
   const api = makeApi();
   const ctrl = createActivity(demo.activity).mount(demoHost, demo, api);
   const showBtn = el('button', { type: 'button', class: 'btn secondary', 'aria-controls': 'lesson-worked-steps', 'aria-expanded': 'false' }, t('btn.showSteps'));
-  const steps = el('ol', { class: 'steps worked-steps', id: 'lesson-worked-steps', hidden: true });
+  const steps = el('div', { id: 'lesson-worked-steps', hidden: true });
   showBtn.addEventListener('click', () => {
     const show = steps.hidden;
     clear(steps);
-    if (show) demo.steps.map(resolve).filter(Boolean).forEach(s => steps.append(el('li', {}, s)));
+    if (show) {
+      const board=renderWorkboard(demo);
+      if(board)steps.append(board);
+      if (!board || demo.prompt?.key?.startsWith('wp.') || demo.prompt?.key?.startsWith('q.missing')) {
+        const list=el('ol',{class:'steps worked-steps'});
+        demo.steps.map(resolve).filter(Boolean).forEach(s => list.append(el('li', {}, s)));
+        steps.append(list);
+      }
+    }
     steps.hidden = !show;
     showBtn.setAttribute('aria-expanded', String(show));
     showBtn.textContent = t(show ? 'worked.hide' : 'btn.showSteps');
@@ -53,13 +62,14 @@ export function render(host, params) {
   // Try it yourself
   const tryCard = el('div', { class: 'card' });
   tryCard.append(el('h3', {}, t('screen.tryIt')));
-  const q = makeQuestion(topic.id, levelFor(profile, topic.id), makeRng());
+  let q = makeQuestion(topic.id, levelFor(profile, topic.id), makeRng());
   const promptEl = el('p', { class: 'prompt' }, resolve(q.prompt));
   const actHost = el('div', { class: 'stage' });
   const fb = el('div', { class: 'feedback', role: 'status' }, t('fb.pickAnswer'));
   const check = el('button', { type: 'button', class: 'btn' }, t('btn.check'));
   const next = el('button', { type: 'button', class: 'btn secondary' }, t('btn.next'));
   const hintBtn = el('button', { type: 'button', class: 'btn ghost' }, t('btn.hint'));
+  const tryHint=el('div',{hidden:true});
   check.addEventListener('click', () => {
     if(!tryCtrl.hasAnswer()){fb.textContent=t("fb.needAnswer");return;}
     const ok = tryCtrl.validate(tryCtrl.answer());
@@ -67,15 +77,19 @@ export function render(host, params) {
     fb.textContent = ok ? '✓ ' + t('fb.correct') : '↺ ' + t('fb.tryAnother');
     announce(fb.textContent);
   });
-  hintBtn.addEventListener('click', () => { fb.className = 'feedback'; fb.textContent = '💡 ' + tryCtrl.hint(); });
+  hintBtn.addEventListener('click', () => {
+    fb.className = 'feedback'; fb.textContent = '💡 ' + tryCtrl.hint();
+    clear(tryHint); const board=renderWorkboard(q,true); tryHint.hidden=!board;if(board)tryHint.append(board);
+  });
   next.addEventListener('click', () => {
-    const nq = makeQuestion(topic.id, levelFor(profile, topic.id), makeRng());
+    const nq = makeQuestion(topic.id, levelFor(profile, topic.id), makeRng()); q=nq;
+    clear(tryHint);tryHint.hidden=true;
     clear(actHost);
     promptEl.textContent = resolve(nq.prompt);
     tryCtrl=createActivity(nq.activity).mount(actHost, nq, api);
     fb.className = 'feedback'; fb.textContent = t('fb.pickAnswer');
   });
-  tryCard.append(promptEl, actHost, fb, el('div', { class: 'btn-row' }, check, hintBtn, next));
+  tryCard.append(promptEl, actHost, fb, tryHint, el('div', { class: 'btn-row' }, check, hintBtn, next));
   let tryCtrl=createActivity(q.activity).mount(actHost, q, api);
   host.append(tryCard);
 
