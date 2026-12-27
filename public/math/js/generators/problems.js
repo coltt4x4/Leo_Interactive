@@ -37,8 +37,8 @@ export function wordProblem(topic, { level, rng }) {
 
 export function multiStep(topic, { level, rng }) {
   const name = pickName(rng);
-  const a = rng.int(10, 60), b = rng.int(5, 30), c = rng.int(2, 4);
-  const ans = (a - b) * c;
+  const c = rng.int(2, 4), ans = rng.int(2, 10), b = rng.int(5, 30);
+  const a = b + c * ans;
   return makeQ(topic, level, 'entry', { a, b, c }, ans, {
     prompt: { key: 'wp.multiStep', params: { name, a, b, c } },
     hints: [hint('h.doFirstStep')],

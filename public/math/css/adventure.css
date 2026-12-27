@@ -162,3 +162,10 @@ html[data-contrast=high] .journey-stars{color:#000}
 .all-games-link:hover{background:#ffffff26}
 .all-games-link:focus-visible{outline:3px solid #ffdf84;outline-offset:2px}
 @media(max-width:500px){.all-games-link{font-size:.72rem;padding:.3rem .45rem}.app-header{gap:.3rem}}
+
+/* Numbered, readable worked solutions, independent of the answer controls. */
+.worked-steps{margin:1rem 0;padding-block:.85rem;padding-inline:2.5rem 1rem;background:#f2f8f4;border:1px solid #b9d7c8;border-radius:1rem;color:#183c2d;line-height:1.6;overflow-wrap:anywhere}
+.worked-steps li{padding:.25rem .3rem}
+.worked-steps li::marker{color:#23674c;font-weight:800}
+.worked-steps li:last-child{margin-top:.4rem;padding:.6rem;background:#dcefe1;border-radius:.5rem;font-weight:800}
+.worked-steps[hidden]{display:none!important}

@@ -29,7 +29,7 @@ export function placeValue3(topic, { level, rng }) {
 export function decimalPlace(topic, { level, rng }) {
   const whole = rng.int(1, 999);
   const d1 = rng.int(0, 9), d2 = rng.int(0, 9), d3 = level === 3 ? rng.int(0, 9) : 0;
-  const value = `${whole}.${d1}${d2}${d3 ? d3 : ''}`;
+  const value = `${whole}.${d1}${d2}${level === 3 ? d3 : ''}`;
   const place = rng.pick(level === 3 ? ['tenths', 'hundredths', 'thousandths'] : ['tenths', 'hundredths']);
   const digit = place === 'tenths' ? d1 : place === 'hundredths' ? d2 : d3;
   const opts = mcOptions(rng, digit, rng.distractors(digit, 3, { min: 0, max: 9 }).map(Number));
@@ -66,7 +66,7 @@ export function decimals(topic, { level, rng }) {
   }
   const a = (rng.int(1, 9) + rng.int(0, 9) / 10).toFixed(1);
   const b = (rng.int(1, 9) + rng.int(0, 9) / 10).toFixed(1);
-  const ans = parseFloat(a) > parseFloat(b) ? 'a' : 'b';
+  const ans = Number(a) > Number(b) ? 'a' : Number(a) < Number(b) ? 'b' : 'equal';
   return makeQ(topic, level, 'mc', {
     a, b, options: [{ label: a, value: 'a' }, { label: b, value: 'b' }, { label: { key: 'opt.equal' }, value: 'equal' }]
   }, ans, {

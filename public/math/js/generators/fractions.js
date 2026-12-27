@@ -34,9 +34,9 @@ export function equivalentFractions(topic, { level, rng }) {
   const ans = askNumerator ? num : den;
   const opts = mcOptions(rng, ans, rng.distractors(ans, 3, { min: 1 }).map(Number));
   return makeQ(topic, level, 'mc', {
-    a: base.n, b: base.d, c: askNumerator ? '?' : den, d: askNumerator ? den : '?', e: ans, options: opts
+    a: base.n, b: base.d, c: askNumerator ? '?' : num, d: askNumerator ? den : '?', e: ans, options: opts
   }, ans, {
-    prompt: { key: 'q.equivalent', a: base.n, b: base.d, c: askNumerator ? '?' : den, d: askNumerator ? den : '?' },
+    prompt: { key: 'q.equivalent', a: base.n, b: base.d, c: askNumerator ? '?' : num, d: askNumerator ? den : '?' },
     hints: [hint('h.multiplyTopAndBottom', { k })],
     steps: [step('s.eqFracAnswer', { k, ans })]
   });
@@ -123,7 +123,7 @@ export function multiplyFractions(topic, { level, rng }) {
 export function divideUnitFractions(topic, { level, rng }) {
   const den = rng.pick([2, 3, 4, 5]);
   const whole = rng.int(1, level === 1 ? 2 : 4);
-  const r = R(whole * den, 1).div(R(1, den));
+  const r = R(whole, 1).div(R(1, den));
   const ans = String(r.n);
   return makeQ(topic, level, 'entry', { whole, den }, ans, {
     prompt: { key: 'q.howManyUnitFractions', whole, den },

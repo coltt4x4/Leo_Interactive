@@ -33,14 +33,14 @@ export function runPlay(host, cfg) {
   const promptEl = el('p', { class: 'prompt', id: 'q-prompt' });
   const activityHost = el('div', { class: 'stage' });
   const feedback = el('div', { class: 'feedback', role: 'status' }, t('fb.pickAnswer'));
-  const stepsEl = el('ol', { class: 'steps', hidden: true });
+  const stepsEl = el('ol', { class: 'steps worked-steps', id: 'worked-steps', hidden: true });
   const btnRow = el('div', { class: 'btn-row' });
   card.append(promptEl, activityHost, feedback, stepsEl, btnRow);
   host.append(head, card);
 
   const btnCheck = el('button', { type: 'button', class: 'btn' }, t('btn.check'));
   const btnHint = el('button', { type: 'button', class: 'btn secondary' }, t('btn.hint'));
-  const btnExplain = el('button', { type: 'button', class: 'btn ghost' }, t('btn.explain'));
+  const btnExplain = el('button', { type: 'button', class: 'btn ghost', 'aria-controls': 'worked-steps', 'aria-expanded': 'false' }, t('btn.explain'));
   const btnNext = el('button', { type: 'button', class: 'btn', hidden: true }, t('btn.next'));
   const btnQuit = el('button', { type: 'button', class: 'btn ghost' }, t('btn.exit'));
   btnRow.append(btnCheck, btnHint, btnExplain, btnNext, btnQuit);
@@ -72,6 +72,7 @@ export function runPlay(host, cfg) {
     feedback.className = 'feedback';
     feedback.textContent = t('fb.pickAnswer');
     stepsEl.hidden = true; clear(stepsEl);
+    btnExplain.setAttribute('aria-expanded', 'false'); btnExplain.textContent = t('btn.explain');
     btnNext.hidden = true; btnCheck.disabled = false;
 
     if (index >= queue.length) return finish();
@@ -140,10 +141,13 @@ export function runPlay(host, cfg) {
   });
 
   btnExplain.addEventListener('click', () => {
+    const show = stepsEl.hidden;
     clear(stepsEl);
-    activity.steps().forEach(s => stepsEl.append(el('li', {}, s)));
-    stepsEl.hidden = false;
-    announce(t('fb.stepsShown'));
+    if (show) activity.steps().forEach(s => stepsEl.append(el('li', {}, s)));
+    stepsEl.hidden = !show;
+    btnExplain.setAttribute('aria-expanded', String(show));
+    btnExplain.textContent = t(show ? 'worked.hide' : 'btn.explain');
+    if (show) announce(t('fb.stepsShown'));
   });
 
   btnNext.addEventListener('click', () => { index++; load(); });

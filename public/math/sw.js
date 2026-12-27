@@ -1,7 +1,7 @@
 /* Leo Interactive — Math Adventure K–5 : versioned offline worker.
    Subdirectory-safe: every URL is resolved against registration.scope. */
 const PREFIX = 'leomath-' + new URL(self.registration.scope).pathname + '-';
-const VERSION = PREFIX + 'v2.0.0-site1';
+const VERSION = PREFIX + 'v2.0.0-site2-worked-steps';
 const RUNTIME = `${VERSION}-runtime`;
 const CORE = [
   '', 'manifest.webmanifest',
@@ -16,7 +16,7 @@ const CORE = [
   'js/generators/index.js','js/generators/util.js','js/generators/counting.js',
   'js/generators/arithmetic.js','js/generators/placevalue.js','js/generators/fractions.js',
   'js/generators/geometry.js','js/generators/measurement.js','js/generators/data.js',
-  'js/generators/problems.js',
+  'js/generators/problems.js','js/generators/worked-steps.js',
   'js/activities/index.js','js/activities/visuals.js','js/activities/mc.js',
   'js/activities/entry.js','js/activities/count.js','js/activities/match.js',
   'js/activities/sort.js','js/activities/builder.js',

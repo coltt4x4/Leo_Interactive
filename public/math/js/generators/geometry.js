@@ -60,13 +60,13 @@ export function anglesLines(topic, { level, rng }) {
     });
   }
   if (mode === 2) {
-    const deg = rng.int(level === 1 ? 20 : 15, 165);
+    const deg = rng.int(3, 33) * 5;
     return makeQ(topic, level, 'entry', { deg }, deg, {
       prompt: { key: 'q.measureAngle' },
       accept: [String(deg), `${deg}°`],
       hints: [hint('h.countDegreeMarks')],
       steps: [step('s.angleMeasureAnswer', { deg })],
-      visual: { kind: 'angle', deg, showMeasure: level >= 3 }
+      visual: { kind: 'angle', deg, protractor: true }
     });
   }
   const sym = rng.bool();

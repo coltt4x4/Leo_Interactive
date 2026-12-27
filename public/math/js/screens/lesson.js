@@ -37,13 +37,15 @@ export function render(host, params) {
   ex.append(demoHost);
   const api = makeApi();
   const ctrl = createActivity(demo.activity).mount(demoHost, demo, api);
-  const showBtn = el('button', { type: 'button', class: 'btn secondary' }, t('btn.showSteps'));
-  const steps = el('ol', { class: 'steps', hidden: true });
+  const showBtn = el('button', { type: 'button', class: 'btn secondary', 'aria-controls': 'lesson-worked-steps', 'aria-expanded': 'false' }, t('btn.showSteps'));
+  const steps = el('ol', { class: 'steps worked-steps', id: 'lesson-worked-steps', hidden: true });
   showBtn.addEventListener('click', () => {
+    const show = steps.hidden;
     clear(steps);
-    [demo.prompt ? resolve(demo.prompt) : '', ...demo.steps.map(resolve)].filter(Boolean)
-      .forEach(s => steps.append(el('li', {}, s)));
-    steps.hidden = false;
+    if (show) demo.steps.map(resolve).filter(Boolean).forEach(s => steps.append(el('li', {}, s)));
+    steps.hidden = !show;
+    showBtn.setAttribute('aria-expanded', String(show));
+    showBtn.textContent = t(show ? 'worked.hide' : 'btn.showSteps');
   });
   ex.append(showBtn, steps);
   host.append(ex);
